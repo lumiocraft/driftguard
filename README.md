@@ -58,12 +58,13 @@ Fixed 5 settings.
 ## Typical use
 
 1. Set Windows up the way you like it, then run `lumio-driftguard snapshot -o my.json`.
-2. Run `lumio-driftguard schedule -p my.json` and paste the printed command into an admin prompt. Every Sunday it runs `check`.
+2. Run `lumio-driftguard schedule -p my.json` and paste the printed command into an admin prompt, signed in as your normal user. Every Sunday at 03:00 it runs `check` (read only) as you. Relative profile paths are made absolute. Add `--apply` to schedule `fix --apply` instead.
 3. When a Windows feature update undoes something, run `lumio-driftguard fix -p my.json --apply`.
 
 ## Honest limits
 
 - Windows only for real use. On other systems the `--demo FILE` option uses a JSON file as a fake registry.
+- The scheduled task runs as the user who creates it, not SYSTEM, because many catalog settings are per-user (HKCU) and SYSTEM would read its own empty hive. It runs only while you are signed in. Keep the profile file where it is, since the task points at its full path.
 - HKLM settings need an admin prompt to write. Reads work without it.
 - The Diagnostic data policy is fully honored only on Enterprise and Education. Home and Pro treat 0 as Basic.
 - It manages registry DWORD settings only. It does not remove apps or touch services.

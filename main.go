@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 const usage = `lumio-driftguard %s
 Notice when Windows Update, an installer or an app flips your privacy and
@@ -127,18 +127,56 @@ func main() {
 		fmt.Printf("Restored %d settings.\n", n)
 	case "schedule":
 		exe, _ := os.Executable()
-		args := "check"
-		if *apply {
-			args = "fix --apply"
+		prof := *profile
+		if prof != "" {
+			if _, err := os.Stat(prof); err != nil {
+				die(fmt.Errorf("profile %q not found: %v", prof, err))
+			}
 		}
-		if *profile != "" {
-			args += ` -p "` + *profile + `"`
-		}
-		fmt.Printf("Run this in an elevated Command Prompt to check weekly (Sundays 03:00):\n\n  schtasks /Create /TN \"Lumio DriftGuard\" /SC WEEKLY /D SUN /ST 03:00 /RL HIGHEST /RU SYSTEM /TR \"\\\"%s\\\" %s\"\n\nRemove with: schtasks /Delete /TN \"Lumio DriftGuard\" /F\n", exe, args)
+		cmdline, err := scheduleCommand(exe, prof, *apply)
+		die(err)
+		fmt.Print(cmdline)
 	default:
 		fmt.Printf(usage, version)
 		os.Exit(2)
 	}
+}
+
+// absWin makes p absolute without mangling a Windows path when we are not on Windows.
+func absWin(p string) (string, error) {
+	if len(p) > 2 && p[1] == ':' && (p[2] == '\\' || p[2] == '/') || strings.HasPrefix(p, `\\\\`) {
+		return p, nil
+	}
+	return filepath.Abs(p)
+}
+
+// scheduleCommand builds the schtasks line. The task runs as the user who creates it
+// (no /RU), so HKCU settings are the user's own, not SYSTEM's. The inner program path
+// and profile path are quoted with \" inside the /TR value.
+func scheduleCommand(exe, profile string, apply bool) (string, error) {
+	args := "check"
+	if apply {
+		args = "fix --apply"
+	}
+	if profile != "" {
+		if strings.Contains(profile, `"`) {
+			return "", fmt.Errorf("profile path must not contain a double quote")
+		}
+		p, err := absWin(profile)
+		if err != nil {
+			return "", err
+		}
+		args += ` -p \"` + p + `\"`
+	}
+	tr := `\"` + exe + `\" ` + args
+	note := "It runs check (read only)."
+	if apply {
+		note = "It runs fix --apply, which writes to the registry and saves an undo file."
+	}
+	return "Run this in an elevated Command Prompt, as the user whose settings you want guarded.\n" +
+		"It runs as YOU (not SYSTEM) every Sunday 03:00, while you are signed in, so per-user (HKCU) settings are yours. " + note + "\n\n" +
+		`  schtasks /Create /TN "Lumio DriftGuard" /SC WEEKLY /D SUN /ST 03:00 /RL HIGHEST /TR "` + tr + `"` + "\n\n" +
+		`Remove with: schtasks /Delete /TN "Lumio DriftGuard" /F` + "\n", nil
 }
 
 func isWindows() bool { return os.PathSeparator == '\\' }

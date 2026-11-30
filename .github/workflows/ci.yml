@@ -13,3 +13,33 @@ jobs:
       - run: go build -o lumio-driftguard.exe .
       - name: Scan the real Windows registry (read only)
         run: ./lumio-driftguard.exe scan
+      - name: Real scheduled task (profile path with a space, runs as the runner user)
+        shell: pwsh
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'my docs'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $exe = (Resolve-Path ./lumio-driftguard.exe).Path
+          & $exe snapshot -o "$dir\p.json"
+          Set-Location $dir
+          Copy-Item p.json rel.json
+          $out = & $exe schedule -p rel.json | Out-String
+          Write-Host $out
+          $line = ($out -split "`r?`n" | Where-Object { $_ -match '^\s+schtasks /Create' }).Trim()
+          if ($line -match '/RU') { throw 'task must not set /RU' }
+          if ($line -notmatch [regex]::Escape("$dir\rel.json")) { throw 'profile path not absolute' }
+          cmd /c $line
+          if ($LASTEXITCODE -ne 0) { throw 'schtasks create failed' }
+          schtasks /Query /TN "Lumio DriftGuard" /V /FO LIST | Tee-Object -FilePath "$env:GITHUB_WORKSPACE\schedule-query.txt"
+          schtasks /Run /TN "Lumio DriftGuard"
+          Start-Sleep -Seconds 15
+          $q = schtasks /Query /TN "Lumio DriftGuard" /V /FO LIST | Out-String
+          Write-Host $q
+          $m = [regex]::Match($q, 'Last Result:\s+(-?\d+)')
+          Write-Host "Last Result: $($m.Groups[1].Value)"
+          schtasks /Delete /TN "Lumio DriftGuard" /F
+          if ($m.Groups[1].Value -ne '0') { throw "scheduled check did not exit 0" }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: schedule-query
+          path: schedule-query.txt
