@@ -1,8 +1,20 @@
 # Lumio DriftGuard
 
+[![ci](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6) ![telemetry: none](https://img.shields.io/badge/telemetry-none-lightgrey)
+
 Windows Update, installers and apps quietly flip your privacy and performance settings back. You tweak something once, and a month later it is undone. DriftGuard remembers what you want, tells you what drifted, and puts it right.
 
 Single `.exe`, no dependencies, no network, no telemetry. MIT licence.
+
+## Install
+
+Download `lumio-driftguard-windows-amd64.exe` (or `-arm64`) and `SHA256SUMS.txt` from the [latest release](https://github.com/lumiocraft/lumio-driftguard/releases/latest), then check the file:
+
+```
+certutil -hashfile lumio-driftguard-windows-amd64.exe SHA256
+```
+
+The hash must match the line in `SHA256SUMS.txt`. The exe is unsigned, so SmartScreen may warn. Or build it yourself with Go (see Build).
 
 ## Why this exists
 
