@@ -1,6 +1,6 @@
 # Lumio DriftGuard
 
-[![ci](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6) ![telemetry: none](https://img.shields.io/badge/telemetry-none-lightgrey)
+[![ci](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/lumio-driftguard/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-2ea44f.svg)](LICENSE) ![platform: Windows](https://img.shields.io/badge/platform-Windows-555555) ![telemetry: none](https://img.shields.io/badge/telemetry-none-lightgrey)
 
 Windows Update, installers and apps quietly flip your privacy and performance settings back. You tweak something once, and a month later it is undone. DriftGuard remembers what you want, tells you what drifted, and puts it right.
 
