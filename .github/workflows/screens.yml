@@ -1,0 +1,57 @@
+name: screens
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  screens:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+      - run: go build -o driftguard.exe .
+      - name: Run the three README steps on real Windows and render them
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force shots | Out-Null
+          function Render($title, $cmd, $file) {
+            $text = "PS> $cmd`n" + ((& cmd /c "$cmd 2>&1") -join "`n") + "`n[exit code $LASTEXITCODE]"
+            $lines = $text -split "`r?`n"
+            $font = New-Object System.Drawing.Font('Consolas', 15)
+            $w = 1100; $h = 40 + 24 * ($lines.Count + 1)
+            $bmp = New-Object System.Drawing.Bitmap $w, $h
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#1c1917'))
+            $g.TextRenderingHint = 'ClearTypeGridFit'
+            $fg = New-Object System.Drawing.SolidBrush ([System.Drawing.ColorTranslator]::FromHtml('#f5f5f4'))
+            $y = 20
+            foreach ($l in $lines) { $g.DrawString($l, $font, $fg, 20, $y); $y += 24 }
+            $bmp.Save((Join-Path $PWD "shots\$file"), [System.Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+            return $text
+          }
+          $only = 'adid,copilot,recall,gamedvr,fileext'
+          Render 'problem' ".\driftguard.exe check --only $only" '1-check.png' | Write-Host
+          $fix = Render 'fix' ".\driftguard.exe fix --only $only --apply" '2-fix.png'
+          Write-Host $fix
+          $undo = ($fix -split "`n" | Where-Object { $_ -match 'Undo file:' } | Select-Object -First 1) -replace '^.*Undo file:\s*', ''
+          Render 'result' ".\driftguard.exe check --only $only" '3-after.png' | Write-Host
+          if ($undo) { Render 'undo' ".\driftguard.exe undo -f `"$($undo.Trim())`" --apply" '4-undo.png' | Write-Host }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: shots
+      - name: Publish to ci-evidence branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git checkout --orphan ci-evidence
+          git rm -rf . | Out-Null
+          Copy-Item shots\*.png .
+          git add *.png
+          git commit -m "Real Windows run screenshots"
+          git push -f origin ci-evidence
