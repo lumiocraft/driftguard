@@ -21,7 +21,12 @@ jobs:
             $text = "PS> $cmd`n" + ((& cmd /c "$cmd 2>&1") -join "`n") + "`n[exit code $LASTEXITCODE]"
             $lines = $text -split "`r?`n"
             $font = New-Object System.Drawing.Font('Consolas', 15)
-            $w = 1100; $h = 40 + 24 * ($lines.Count + 1)
+            $m = New-Object System.Drawing.Bitmap 10, 10
+            $mg = [System.Drawing.Graphics]::FromImage($m)
+            $w = 1100
+            foreach ($l in $lines) { $lw = [int]$mg.MeasureString($l, $font).Width + 60; if ($lw -gt $w) { $w = $lw } }
+            $mg.Dispose(); $m.Dispose()
+            $h = 40 + 24 * ($lines.Count + 1)
             $bmp = New-Object System.Drawing.Bitmap $w, $h
             $g = [System.Drawing.Graphics]::FromImage($bmp)
             $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#1c1917'))
