@@ -80,3 +80,7 @@ Off Windows you can try the same commands against a file-backed fake registry wi
 go build -o driftguard.exe .
 go test ./...
 ```
+
+---
+
+Made by Lumiocraft - https://github.com/lumiocraft
