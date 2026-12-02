@@ -27,21 +27,25 @@ The big Windows tweak tools (WinUtil, Win11Debloat, Optimizer, Winhance) apply s
 
 ## What it looks like
 
-This is real output from the program (run against a file-backed demo registry so it can be tried anywhere; on Windows it reads the real registry):
+Real output from a Windows runner (GitHub Actions `windows-latest`, real registry), rendered to images by the `screens` workflow. The text is the program's own output, not an edited mock-up.
 
-![drift check, dry run, fix, and clean check](docs/demo.svg)
+**1. The problem: settings differ from what you want.** `check` lists each setting, its current value and the wanted one. Exit code 1.
 
-```
-$ driftguard check --only adid,copilot,recall,gamedvr,fileext
-!!  adid       Privacy      not set   0         Advertising ID
-!!  copilot    AI           not set   1         Windows Copilot
-...
-5 of 5 settings differ from the profile.      (exit code 1)
+![check shows 5 settings drifted](docs/1-check.png)
 
-$ driftguard fix --only adid,copilot,recall,gamedvr,fileext --apply
-Undo file: C:\ProgramData\driftguard\undo-20261130-183250.json
-Fixed 5 settings.
-```
+**2. The operation: put them right.** `fix --apply` saves an undo file first, then writes the values.
+
+![fix --apply writes the values and saves an undo file](docs/2-fix.png)
+
+**3. The result: nothing differs.** The same `check` now reports every setting as ok, exit code 0.
+
+![check after the fix: 0 of 5 differ](docs/3-after.png)
+
+And `undo` puts the old values back:
+
+![undo restores the previous values](docs/4-undo.png)
+
+Off Windows you can try the same commands against a file-backed fake registry with `--demo FILE`.
 
 ## Commands
 
