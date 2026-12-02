@@ -41,7 +41,7 @@ func main() {
 	profile := fs.String("p", "", "profile file (default recommended)")
 	out := fs.String("o", "", "output file")
 	file := fs.String("f", "", "undo file")
-	apply := fs.Bool("apply", false, "write changes")
+	apply := fs.Bool("apply", false, "really write (fix and undo are dry runs without it); also lets snapshot overwrite an existing profile")
 	only := fs.String("only", "", "comma separated ids")
 	demo := fs.String("demo", "", "fake registry json file")
 	fs.Parse(os.Args[2:])
@@ -104,6 +104,9 @@ func main() {
 	case "snapshot":
 		if *out == "" {
 			die(fmt.Errorf("snapshot needs -o FILE"))
+		}
+		if _, err := os.Stat(*out); err == nil && !*apply {
+			die(fmt.Errorf("%s already exists; pass --apply to overwrite your saved profile", *out))
 		}
 		p, err := Snapshot(reg)
 		die(err)
