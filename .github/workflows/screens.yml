@@ -52,8 +52,8 @@ jobs:
       - name: Publish to ci-evidence branch
         shell: pwsh
         run: |
-          git config user.name "github-actions"
-          git config user.email "actions@users.noreply.github.com"
+          git config user.name "Lumiocraft"
+          git config user.email "74823443+lumiocraft@users.noreply.github.com"
           git checkout --orphan ci-evidence
           git rm -rf . | Out-Null
           Copy-Item shots\*.png .
