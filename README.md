@@ -1,4 +1,4 @@
-# Lumio DriftGuard
+# DriftGuard
 
 [![ci](https://github.com/lumiocraft/driftguard/actions/workflows/ci.yml/badge.svg)](https://github.com/lumiocraft/driftguard/actions/workflows/ci.yml) [![license: MIT](https://img.shields.io/badge/license-MIT-555555.svg)](LICENSE) ![platform: Windows](https://img.shields.io/badge/platform-Windows-555555) ![telemetry: none](https://img.shields.io/badge/telemetry-none-lightgrey)
 
@@ -8,10 +8,10 @@ Single `.exe`, no dependencies, no network, no telemetry. MIT licence.
 
 ## Install
 
-Download `lumio-driftguard-windows-amd64.exe` (or `-arm64`) and `SHA256SUMS.txt` from the [latest release](https://github.com/lumiocraft/driftguard/releases/latest), then check the file:
+Download `driftguard-windows-amd64.exe` (or `-arm64`) and `SHA256SUMS.txt` from the [latest release](https://github.com/lumiocraft/driftguard/releases/latest), then check the file:
 
 ```
-certutil -hashfile lumio-driftguard-windows-amd64.exe SHA256
+certutil -hashfile driftguard-windows-amd64.exe SHA256
 ```
 
 The hash must match the line in `SHA256SUMS.txt`. The exe is unsigned, so SmartScreen may warn. Or build it yourself with Go (see Build).
@@ -32,14 +32,14 @@ This is real output from the program (run against a file-backed demo registry so
 ![drift check, dry run, fix, and clean check](docs/demo.svg)
 
 ```
-$ lumio-driftguard check --only adid,copilot,recall,gamedvr,fileext
+$ driftguard check --only adid,copilot,recall,gamedvr,fileext
 !!  adid       Privacy      not set   0         Advertising ID
 !!  copilot    AI           not set   1         Windows Copilot
 ...
 5 of 5 settings differ from the profile.      (exit code 1)
 
-$ lumio-driftguard fix --only adid,copilot,recall,gamedvr,fileext --apply
-Undo file: C:\ProgramData\lumio-driftguard\undo-20261130-183250.json
+$ driftguard fix --only adid,copilot,recall,gamedvr,fileext --apply
+Undo file: C:\ProgramData\driftguard\undo-20261130-183250.json
 Fixed 5 settings.
 ```
 
@@ -57,9 +57,9 @@ Fixed 5 settings.
 
 ## Typical use
 
-1. Set Windows up the way you like it, then run `lumio-driftguard snapshot -o my.json`.
-2. Run `lumio-driftguard schedule -p my.json` and paste the printed command into an admin prompt, signed in as your normal user. Every Sunday at 03:00 it runs `check` (read only) as you. Relative profile paths are made absolute. Add `--apply` to schedule `fix --apply` instead.
-3. When a Windows feature update undoes something, run `lumio-driftguard fix -p my.json --apply`.
+1. Set Windows up the way you like it, then run `driftguard snapshot -o my.json`.
+2. Run `driftguard schedule -p my.json` and paste the printed command into an admin prompt, signed in as your normal user. Every Sunday at 03:00 it runs `check` (read only) as you. Relative profile paths are made absolute. Add `--apply` to schedule `fix --apply` instead.
+3. When a Windows feature update undoes something, run `driftguard fix -p my.json --apply`.
 
 ## Honest limits
 
@@ -73,6 +73,6 @@ Fixed 5 settings.
 ## Build
 
 ```
-go build -o lumio-driftguard.exe .
+go build -o driftguard.exe .
 go test ./...
 ```

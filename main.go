@@ -11,7 +11,7 @@ import (
 
 const version = "0.1.1"
 
-const usage = `lumio-driftguard %s
+const usage = `driftguard %s
 Notice when Windows Update, an installer or an app flips your privacy and
 performance settings back, and put them right. Safe by default: nothing is
 written unless you pass --apply, and every fix saves an undo file first.
@@ -100,7 +100,7 @@ func main() {
 			}
 		}
 		die(err)
-		fmt.Printf("Fixed %d settings. Undo with: lumio-driftguard undo -f %s --apply\n", n, path)
+		fmt.Printf("Fixed %d settings. Undo with: driftguard undo -f %s --apply\n", n, path)
 	case "snapshot":
 		if *out == "" {
 			die(fmt.Errorf("snapshot needs -o FILE"))
@@ -175,8 +175,8 @@ func scheduleCommand(exe, profile string, apply bool) (string, error) {
 	}
 	return "Run this in an elevated Command Prompt, as the user whose settings you want guarded.\n" +
 		"It runs as YOU (not SYSTEM) every Sunday 03:00, while you are signed in, so per-user (HKCU) settings are yours. " + note + "\n\n" +
-		`  schtasks /Create /TN "Lumio DriftGuard" /SC WEEKLY /D SUN /ST 03:00 /RL HIGHEST /TR "` + tr + `"` + "\n\n" +
-		`Remove with: schtasks /Delete /TN "Lumio DriftGuard" /F` + "\n", nil
+		`  schtasks /Create /TN "DriftGuard" /SC WEEKLY /D SUN /ST 03:00 /RL HIGHEST /TR "` + tr + `"` + "\n\n" +
+		`Remove with: schtasks /Delete /TN "DriftGuard" /F` + "\n", nil
 }
 
 func isWindows() bool { return os.PathSeparator == '\\' }
@@ -230,7 +230,7 @@ func undoPath() string {
 	if dir == "" {
 		dir = os.TempDir()
 	}
-	dir = filepath.Join(dir, "lumio-driftguard")
+	dir = filepath.Join(dir, "driftguard")
 	os.MkdirAll(dir, 0o755)
 	return filepath.Join(dir, "undo-"+time.Now().Format("20060102-150405")+".json")
 }

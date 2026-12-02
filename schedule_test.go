@@ -6,11 +6,11 @@ import (
 )
 
 func TestScheduleQuotingAndUser(t *testing.T) {
-	got, err := scheduleCommand(`C:\Tools\lumio-driftguard.exe`, `C:\My Docs\p.json`, false)
+	got, err := scheduleCommand(`C:\Tools\driftguard.exe`, `C:\My Docs\p.json`, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `/TR "\"C:\Tools\lumio-driftguard.exe\" check -p \"C:\My Docs\p.json\""`
+	want := `/TR "\"C:\Tools\driftguard.exe\" check -p \"C:\My Docs\p.json\""`
 	if !strings.Contains(got, want) {
 		t.Fatalf("missing %s in\n%s", want, got)
 	}

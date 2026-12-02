@@ -20,8 +20,8 @@ jobs:
         run: |
           V=$(tr -d '[:space:]' < VERSION)
           mkdir dist
-          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/lumio-driftguard-windows-amd64.exe .
-          GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/lumio-driftguard-windows-arm64.exe .
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-s -w" -o dist/driftguard-windows-amd64.exe .
+          GOOS=windows GOARCH=arm64 go build -trimpath -ldflags "-s -w" -o dist/driftguard-windows-arm64.exe .
           (cd dist && sha256sum *.exe > SHA256SUMS.txt && cat SHA256SUMS.txt)
           echo "VERSION=$V" >> "$GITHUB_ENV"
       - name: Publish release
